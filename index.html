@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fresh Mart</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f2f2f2;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.search-box{
+    width:100%;
+    max-width:500px;
+    margin:20px auto;
+}
+
+#search{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:20px;
+    margin-top:30px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.card img{
+    width:100%;
+    height:120px;
+    object-fit:cover;
+    border-radius:8px;
+}
+
+.card button{
+    background:green;
+    color:white;
+    border:none;
+    padding:10px;
+    margin-top:10px;
+    width:100%;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.bill{
+    background:white;
+    margin-top:40px;
+    padding:20px;
+    border-radius:10px;
+}
+
+.bill table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.bill th,
+.bill td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+.bill th{
+    background:black;
+    color:white;
+}
+
+.total{
+    text-align:right;
+    margin-top:20px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.print-btn{
+    background:blue;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    margin-top:20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Fresh Mart</h1>
+<p style="text-align:center;font-size:20px;color:green;">Fruits & Vegetables</p>
+
+<div class="search-box">
+<input type="text" id="search" placeholder="Search fruits and vegetables...">
+</div>
+
+<div class="products" id="products"></div>
+
+<div class="bill">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<h2 style="font-size:42px;margin:0;color:#1e3a8a;">Bill</h2>
+<div style="border:2px solid #1e3a8a;padding:10px 20px;border-radius:15px;color:#1e3a8a;">
+<p><strong>Date:</strong> <span id="date"></span></p>
+<p><strong>Time:</strong> <span id="time"></span></p>
+</div>
+</div>
+
+<div style="margin-top:20px;color:#1e3a8a;font-size:18px;line-height:2;">
+<p><strong>Shop Name:</strong> Fresh Mart</p>
+<p><strong>Address:</strong> Main Market Road</p>
+<p><strong>Mobile No:</strong> 9876543210</p>
+</div>
+<p><strong>Customer:</strong> Walk-in Customer</p>
+<p><strong>Date:</strong> <span id="date"></span></p>
+
+<table style="margin-top:25px;border:2px solid #1e3a8a;">
+<thead>
+<tr>
+<th>Item</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody id="billBody"></tbody>
+</table>
+
+<div class="total" style="border-top:2px solid #1e3a8a;padding-top:15px;color:#1e3a8a;">
+<p style="font-size:22px;">Discount (if any): ₹0</p>
+Grand Total: ₹<span id="grandTotal">0</span>
+</div>
+
+<button class="print-btn" onclick="window.print()">
+Print Bill
+</button>
+</div>
+
+<script>
+const products = [
+{
+name:"Apple",
+price:120,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?q=80&w=800"
+},
+{
+name:"Banana",
+price:60,
+unit:"dozen",
+image:"https://images.unsplash.com/photo-1603833665858-e61d17a86224?q=80&w=800"
+},
+{
+name:"Orange",
+price:85,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1547514701-42782101795e?q=80&w=800"
+},
+{
+name:"Mango",
+price:150,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1553279768-865429fa0078?q=80&w=800"
+},
+{
+name:"Tomato",
+price:40,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1546094096-0df4bcaaa337?q=80&w=800"
+},
+{
+name:"Potato",
+price:35,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=800"
+},
+{
+name:"Onion",
+price:45,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1508747703725-719777637510?q=80&w=800"
+},
+{
+name:"Carrot",
+price:55,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1447175008436-054170c2e979?q=80&w=800"
+},
+{
+name:"Cabbage",
+price:30,
+unit:"piece",
+image:"https://images.unsplash.com/photo-1611105637889-3afd7295bdbf?q=80&w=800"
+},
+{
+name:"Cauliflower",
+price:45,
+unit:"piece",
+image:"https://images.unsplash.com/photo-1510627498534-cf7e9002facc?q=80&w=800"
+},
+{
+name:"Rice",
+price:60,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=800"
+},
+{
+name:"Grapes",
+price:90,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1537640538966-79f369143f8f?q=80&w=800"
+},
+{
+name:"Papaya",
+price:70,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?q=80&w=800"
+},
+{
+name:"Watermelon",
+price:30,
+unit:"piece",
+image:"https://images.unsplash.com/photo-1563114773-84221bd62daa?q=80&w=800"
+},
+{
+name:"Pineapple",
+price:80,
+unit:"piece",
+image:"https://images.unsplash.com/photo-1550258987-190a2d41a8ba?q=80&w=800"
+},
+{
+name:"Guava",
+price:60,
+unit:"kg",
+image:"https://upload.wikimedia.org/wikipedia/commons/0/02/Guava_ID.jpg"
+},
+{
+name:"Cucumber",
+price:30,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1604977042946-1eecc30f269e?q=80&w=800"
+},
+{
+name:"Brinjal",
+price:40,
+unit:"kg",
+image:"https://upload.wikimedia.org/wikipedia/commons/f/fb/Aubergine.jpg"
+},
+{
+name:"Capsicum",
+price:60,
+unit:"kg",
+image:"https://upload.wikimedia.org/wikipedia/commons/8/85/Green-Yellow-Red-Pepper-2009.jpg"
+},
+{
+name:"Strawberry",
+price:140,
+unit:"box",
+image:"https://images.unsplash.com/photo-1464965911861-746a04b4bca6?q=80&w=800"
+},
+{
+name:"Kiwi",
+price:180,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1585059895524-72359e06133a?q=80&w=800"
+},
+{
+name:"Dragon Fruit",
+price:220,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1527325678964-54921661f888?q=80&w=800"
+},
+{
+name:"Broccoli",
+price:90,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?q=80&w=800"
+},
+{
+name:"Spinach",
+price:25,
+unit:"bundle",
+image:"https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=80&w=800"
+},
+{
+name:"Lemon",
+price:70,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1590502593747-42a996133562?q=80&w=800"
+},
+{
+name:"Beetroot",
+price:50,
+unit:"kg",
+image:"https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?q=80&w=800"
+},
+{
+name:"Pumpkin",
+price:45,
+unit:"piece",
+image:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=800"
+}
+];
+
+const productsDiv = document.getElementById("products");
+const search = document.getElementById("search");
+const billBody = document.getElementById("billBody");
+const grandTotal = document.getElementById("grandTotal");
+
+let total = 0;
+
+function displayProducts(items){
+
+productsDiv.innerHTML = "";
+
+items.forEach(product => {
+
+productsDiv.innerHTML += `
+<div class="card">
+<img src="${product.image}">
+<h3>${product.name}</h3>
+<p>₹${product.price}/${product.unit}</p>
+<p style="color:green;font-weight:bold;font-size:18px;">Quantity Added: <span id="count-${product.name}">0</span></p>
+<button onclick='addToBill(${JSON.stringify(product)})'>Add</button>
+</div>
+`;
+
+});
+
+}
+
+function addToBill(product){
+
+let countElement = document.getElementById(`count-${product.name}`);
+
+let currentCount = parseInt(countElement.innerText) || 0;
+countElement.innerText = currentCount + 1;
+
+let existingRow = document.getElementById(product.name);
+
+if(existingRow){
+
+let qtyElement = existingRow.querySelector(".qty");
+let totalElement = existingRow.querySelector(".itemTotal");
+
+let qty = parseInt(qtyElement.innerText);
+qty++;
+
+qtyElement.innerText = qty;
+document.getElementById(`count-${productName}`).innerText = qty;
+
+let newTotal = qty * product.price;
+
+totalElement.innerText = "₹" + newTotal;
+
+calculateGrandTotal();
+return;
+}
+
+billBody.innerHTML += `
+<tr id="${product.name}">
+<td>${product.name}</td>
+<td>₹${product.price}/${product.unit}</td>
+<td>
+<button onclick="decreaseQty('${product.name}', ${product.price})">-</button>
+<span class="qty">1</span> <span class="unitText">${product.unit}</span>
+<button onclick="increaseQty('${product.name}', ${product.price})">+</button>
+</td>
+<td class="itemTotal">₹${product.price}</td>
+</tr>
+`;
+
+calculateGrandTotal();
+// updated above already
+}
+
+function increaseQty(productName, price){
+
+let row = document.getElementById(productName);
+
+let qtyElement = row.querySelector(".qty");
+let totalElement = row.querySelector(".itemTotal");
+
+let qty = parseInt(qtyElement.innerText);
+qty++;
+
+qtyElement.innerText = qty;
+document.getElementById(`count-${productName}`).innerText = qty;
+
+totalElement.innerText = "₹" + (qty * price);
+
+calculateGrandTotal();
+}
+
+function decreaseQty(productName, price){
+
+let row = document.getElementById(productName);
+
+let qtyElement = row.querySelector(".qty");
+let totalElement = row.querySelector(".itemTotal");
+
+let qty = parseInt(qtyElement.innerText);
+
+qty--;
+
+if(qty <= 0){
+document.getElementById(`count-${productName}`).innerText = 0;
+row.remove();
+calculateGrandTotal();
+return;
+}
+
+qtyElement.innerText = qty;
+document.getElementById(`count-${productName}`).innerText = qty;
+
+totalElement.innerText = "₹" + (qty * price);
+
+calculateGrandTotal();
+}
+
+function calculateGrandTotal(){
+
+let totals = document.querySelectorAll(".itemTotal");
+
+let grand = 0;
+
+totals.forEach(item => {
+grand += parseInt(item.innerText.replace("₹", ""));
+});
+
+grandTotal.innerText = grand;
+}
+
+
+search.addEventListener("input", () => {
+
+let value = search.value.toLowerCase();
+
+let filtered = products.filter(product =>
+product.name.toLowerCase().includes(value)
+);
+
+displayProducts(filtered);
+
+});
+
+displayProducts(products);
+
+document.getElementById("date").innerText = new Date().toLocaleDateString();
+document.getElementById("time").innerText = new Date().toLocaleTimeString();
+</script>
+
+</body>
+</html>
+
